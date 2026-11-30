@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from math import hypot, isfinite
 
 from traffic_violation_detection_vietnam.tracking.vehicle_tracker import (
-    VehicleTracker,
+    VehicleTrackingResult,
 )
 from traffic_violation_detection_vietnam.violations.red_light_violation_decider import (
     CrossingStatus,
@@ -39,7 +39,11 @@ class StopLineCrossingDetector:
         if not isinstance(stop_line, StopLine):
             raise TypeError("stop_line must be a StopLine")
 
-        if approach_side not in (-1, 1):
+        if (
+            isinstance(approach_side, bool)
+            or not isinstance(approach_side, int)
+            or approach_side not in (-1, 1)
+        ):
             raise ValueError("approach_side must be either -1 or 1")
 
         if (
@@ -115,9 +119,9 @@ class StopLineCrossingDetector:
 
     def update(
         self,
-        result: VehicleTracker,
+        result: VehicleTrackingResult,
     ) -> list[StopLineCrossingEvent]:
-        if not isinstance(result, VehicleTracker):
+        if not isinstance(result, VehicleTrackingResult):
             raise TypeError("result must be a VehicleTrackingResult")
 
         if (
